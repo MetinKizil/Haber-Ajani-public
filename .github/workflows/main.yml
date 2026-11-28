@@ -1,0 +1,26 @@
+name: Günlük Haber Ajanı
+
+on:
+  workflow_dispatch: # Bu satır, alarmı beklemeden istediğimiz an "Çalıştır" butonuna basmamızı sağlar
+
+jobs:
+  ajan-operasyonu:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu Kapsülden Çıkar
+        uses: actions/checkout@v3
+
+      - name: Python Ortamını Kur
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Ajanın Araç Çantasını (Kütüphaneleri) Yükle
+        run: pip install -r requirements.txt
+
+      - name: 🚀 Ajanı Uyan ve Çalıştır!
+        env:
+          GMAIL_ADRESIM: ${{ secrets.GMAIL_ADRESIM }}
+          GMAIL_SIFREM: ${{ secrets.GMAIL_SIFREM }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python main.py
