@@ -30,7 +30,13 @@ def akilli_ozet(link, baslik):
         headers = {'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY}
         data = {"contents": [{"parts": [{"text": komut}]}]}
 
-        cevap = requests.post(url, headers=headers, json=data)
+        # Google yoğunken (503) veya istek sınırı aşılınca (429) bekleyip tekrar dene
+        for deneme in range(1, 5):
+            cevap = requests.post(url, headers=headers, json=data, timeout=60)
+            if cevap.status_code not in (429, 500, 502, 503, 504) or deneme == 4:
+                break
+            print(f"Gemini {cevap.status_code} döndü, tekrar denenecek ({deneme}/3)")
+            time.sleep(20 * deneme)
         sonuc = cevap.json()
 
         # Google'dan gelen cevabı ayıkla
@@ -38,6 +44,7 @@ def akilli_ozet(link, baslik):
             return sonuc["candidates"][0]["content"]["parts"][0]["text"].strip()
         else:
             # Eğer Google API hata verirse tam sebebini yazdır
+            print(f"Gemini API hatası, durum kodu: {cevap.status_code}")
             hata_mesaji = sonuc.get('error', {}).get('message', 'Bilinmeyen API Hatası')
             return f"Google API Hatası: {hata_mesaji}"
 
